@@ -1,0 +1,23 @@
+# Build outputs
+.build/
+build/
+dist/
+*.app/
+.swiftpm/
+
+# macOS / Editor
+.DS_Store
+*.swp
+*.swo
+*~
+*.xcuserstate
+xcuserdata/
+.vscode/
+.idea/
+
+# Runtime & test scratch
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+preview.png

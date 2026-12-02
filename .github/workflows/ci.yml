@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xcode-only:
+    name: macOS 15 / Xcode without standalone CLT
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode and remove standalone Command Line Tools
+        shell: bash
+        run: |
+          unset DEVELOPER_DIR SDKROOT TOOLCHAINS
+          developer_dir="$(cd /Applications/Xcode.app/Contents/Developer && pwd -P)"
+          sudo xcode-select --switch "$developer_dir"
+          sudo rm -rf /Library/Developer/CommandLineTools
+          test ! -e /Library/Developer/CommandLineTools
+          test ! -L /Library/Developer/CommandLineTools
+          test "$(xcode-select --print-path)" = "$developer_dir"
+          xcrun --kill-cache
+          swift_path="$(xcrun --find swift)"
+          [[ "$swift_path" == "$developer_dir/"* ]]
+          printf 'Standalone CLT absent; active Xcode: %s\nSwift: %s\n' "$developer_dir" "$swift_path"
+          xcodebuild -version
+          xcrun swift --version
+
+      - name: Test, build, and audit
+        shell: bash
+        run: |
+          unset DEVELOPER_DIR SDKROOT TOOLCHAINS SWIFT SWIFTC
+          export PATH="/usr/bin:$PATH"
+          make test && make app && make audit
+
+      - name: Check audit regression cases
+        shell: bash
+        run: bash scripts/audit-open-source.sh --selftest
+
+      - name: Verify all three app signatures
+        shell: bash
+        run: |
+          for app in apps/xunguang/dist/寻光.app apps/zheye/dist/折页.app apps/lueying/dist/掠影.app; do
+            codesign --verify --deep --strict --verbose=2 "$app"
+          done

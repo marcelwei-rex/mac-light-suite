@@ -1,18 +1,32 @@
-# mac-light-suite（光影三件套）
+# 光影三件套 · mac-light-suite
 
-一套面向 macOS 14+（Apple Silicon / Intel）的原生 Swift + AppKit 轻量桌面效率工具，包含三个独立但无缝联动的应用：
+**从 Windows 换到 Mac，找文件、管文件、看图，还是熟悉的手感。**
 
-| 应用 | 目录 | 定位 | 独立使用时 | 联合使用时 |
-|---|---|---|---|---|
-| **寻光（FindFast）** | `apps/xunguang` | Everything 风格本地文件名即时搜索 + `ff` 命令行 | 回车打开文件/目录，`⌘↩` 在访达中定位 | 搜到文件夹直接回车在「折页」新标签打开；搜到文件按 `⌘↩` 在「折页」父目录高亮选中；普通文件仍走系统默认应用 |
-| **折页（TabExplorer）** | `apps/zheye` | Chrome 顶部常显标签栏 + 双栏对照 + Windows 资源管理器手感的文件管理器 | 替代日常高频目录切换、双栏整理、新建模板与外部工具打开 | 接收 `tabexplorer://open` 与 `tabexplorer://reveal` 跳转并复用同目录标签；图片按双击 / `Enter` / `Space` 直接交由「掠影」看图 |
-| **掠影（KuaiTu）** | `apps/lueying` | 双击秒开、方向键翻遍整个文件夹的极速轻量看图器 | 独立看图、缩放旋转、删图撤回、EXIF 查看 | 右键「在折页中显示」通过 `tabexplorer://reveal` 跳回「折页」并高亮当前图片 |
+只记得文件名，就用寻光搜；要在几个目录之间来回整理，就在折页里开标签、用双栏对照；想快速挑照片，按空格交给掠影，再用方向键翻图。看中哪一张，可以直接回到折页选中它，不必再找一遍。
+
+适用于 macOS 14 或更新版本。三个应用都用 Swift 和 AppKit 编写，可以单独使用，不改变 Finder。[从源码安装](#快速开始) · [了解联动方式](#三合一联动工作流)
+
+## 15 秒实机演示
+
+**搜到文件夹 → 回车在折页打开 → 空格交给掠影 → 翻图 → 返回折页定位当前照片。**
+
+![实机演示：寻光搜索文件夹、折页打开目录、掠影翻图并返回折页定位](docs/media/workflow.gif)
+
+演示按实际操作拆成五步，使用自制样图；画面已隐藏个人路径、标签和书签。
+
+## 三款应用怎么用
+
+| 寻光 · FindFast | 折页 · TabExplorer | 掠影 · KuaiTu |
+| --- | --- | --- |
+| ![寻光按文件名搜索，命中演示文件夹](docs/media/findfast.jpg) | ![折页用标签页打开演示目录，文件列表中选中一张照片](docs/media/tabexplorer.jpg) | ![掠影显示演示照片和同目录图片序号](docs/media/kuaitu.jpg) |
+| **只记得名字，也能找到文件。** 像 Everything 一样即时搜本地文件名，也提供 `ff` 命令行。 | **几个目录放在一起整理。** 用常显的顶部标签栏切换目录，用双栏对照文件；普通文件仍由系统默认应用打开。 | **不用逐张打开图片。** 在同目录内用方向键翻看，支持缩放、旋转和查看 EXIF；找到目标后可回折页定位。 |
+| [寻光使用说明](apps/xunguang/README.md) | [折页使用说明](apps/zheye/README.md) | [掠影使用说明](apps/lueying/README.md) |
 
 ## 设计原则
 
 1. **零系统侵入**：不注入、不劫持系统原生 Finder，不需要辅助功能（Accessibility）或自动化（Automation / AppleEvents）权限。仅「寻光」为了扫描受保护目录建议授予一次「完全磁盘访问权限（Full Disk Access）」。
 2. **原生与轻量**：纯 Swift + AppKit 实现，零第三方依赖，无 Electron/WebView 壳，编译只需要 macOS Command Line Tools 或 Xcode。
-3. **松耦合联动、独立可降级**：三个应用通过 URL Scheme（`tabexplorer://`）和 LaunchServices 探测协作，没有任何后台常驻守护进程或共享数据库。任意卸载其中一两个，其余应用都会自动回退到系统 Finder、QuickLook 或默认看图软件，不报错、不卡死。
+3. **可组合，也可单用**：通过 URL Scheme（`tabexplorer://`）和 LaunchServices 协作，不需要额外的常驻守护进程或共享数据库。没有安装配套应用时，相关操作回退到 Finder、系统快速查看或默认应用。
 4. **公开版保持纯净，本机习惯可扩展**：不内嵌任何商业软件专有模板或个人路径，办公文档新建模板全部基于开放标准 ECMA-376 OOXML 极简生成；本机已安装软件或自定义配置通过运行时探测与本地配置目录扩展。
 
 ## 三合一联动工作流
@@ -39,7 +53,18 @@
 ### 环境要求
 
 - macOS 14.0 或更高版本
-- Xcode Command Line Tools（Swift 6.0+）
+- Xcode Command Line Tools 或完整的 Xcode（Swift 6.0+）
+- 目前只提供源码，不提供预编译安装包
+
+### 安装
+
+```bash
+git clone https://github.com/marcelwei-rex/mac-light-suite.git
+cd mac-light-suite
+make install
+```
+
+`make install` 会编译并安装全部三个应用到 `/Applications`。如已有旧版，先退出应用并备份，再覆盖安装。
 
 ### 测试与构建
 
@@ -49,9 +74,6 @@ make test
 
 # 仅编译并签名全部三个 .app（产出位于 apps/*/dist/*.app，不改动 /Applications）
 make app
-
-# 编译并安装全部三个应用到 /Applications/
-make install
 
 # 也可以按需单独编译或安装某一个应用
 make app-xunguang      # 或 make install-xunguang
@@ -73,7 +95,7 @@ make clean
 2. 若本机钥匙串已存在自签名证书 `FindFast Local Signing`，则自动复用；
 3. 否则使用 ad-hoc 签名（`--sign -`）。
 
-建议为自己创建一个本地自签名代码签名证书（钥匙串访问 → 证书助理 → 创建证书 → 证书类型选「代码签名」），配合 `CODESIGN_IDENTITY` 使用。这样可以确保「寻光」在重新编译覆盖安装后仍保留「完全磁盘访问权限」，不必每次重装重新勾选。
+ad-hoc 签名的版本在重新构建并覆盖安装后，macOS 可能要求重新授予「寻光」的完全磁盘访问权限。经常自行构建时，可用 `CODESIGN_IDENTITY` 复用同一个本地代码签名身份。通过本机或 CI 的签名检查，不等于通过 Apple 公证或 Gatekeeper 的分发检查。
 
 ### 首次运行权限提示
 

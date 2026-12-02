@@ -16,11 +16,23 @@
 
 ## 三款应用怎么用
 
-| 寻光 · FindFast | 折页 · TabExplorer | 掠影 · KuaiTu |
-| --- | --- | --- |
-| ![寻光按文件名搜索，命中演示文件夹](docs/media/findfast.jpg) | ![折页用标签页打开演示目录，文件列表中选中一张照片](docs/media/tabexplorer.jpg) | ![掠影显示演示照片和同目录图片序号](docs/media/kuaitu.jpg) |
-| **只记得名字，也能找到文件。** 像 Everything 一样即时搜本地文件名，也提供 `ff` 命令行。 | **几个目录放在一起整理。** 用常显的顶部标签栏切换目录，用双栏对照文件；普通文件仍由系统默认应用打开。 | **不用逐张打开图片。** 在同目录内用方向键翻看，支持缩放、旋转和查看 EXIF；找到目标后可回折页定位。 |
-| [寻光使用说明](apps/xunguang/README.md) | [折页使用说明](apps/zheye/README.md) | [掠影使用说明](apps/lueying/README.md) |
+### 寻光 · FindFast
+
+像 Everything 一样即时搜本地文件名，也提供 `ff` 命令行。搜到目录，按回车就能交给折页；普通文件仍由系统默认应用打开。[使用说明](apps/xunguang/README.md)
+
+![寻光按文件名搜索，命中演示文件夹](docs/media/findfast.jpg)
+
+### 折页 · TabExplorer
+
+常用目录可以各开一个标签；分类整理时，把来源和目标目录分放左右两栏，不用来回切窗口。[使用说明](apps/zheye/README.md)
+
+![折页顶部打开多个标签，左右两栏对照演示目录](docs/media/tabexplorer.jpg)
+
+### 掠影 · KuaiTu
+
+用方向键翻看同目录图片，支持缩放、旋转和查看 EXIF。需要整理当前图片时，在图片上右键选择「在折页中显示」。[使用说明](apps/lueying/README.md)
+
+![掠影显示演示照片和同目录图片序号](docs/media/kuaitu.jpg)
 
 ## 设计原则
 
@@ -53,8 +65,8 @@
 ### 环境要求
 
 - macOS 14.0 或更高版本
-- Xcode Command Line Tools 或完整的 Xcode（Swift 6.0+）
-- 目前只提供源码，不提供预编译安装包
+- Swift 6.0 或更高版本。打开「终端」运行 `swift --version` 检查。若尚未安装编译工具，运行 `xcode-select --install`，按提示安装 Apple 的 [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)；不需要下载完整的 Xcode。装完再检查 Swift 版本；如果低于 6.0，请更新编译工具后再继续。
+- 目前只提供源码，没有预编译安装包，也没有经过 Apple 公证的构建产物。
 
 ### 安装
 
@@ -64,7 +76,11 @@ cd mac-light-suite
 make install
 ```
 
-`make install` 会编译并安装全部三个应用到 `/Applications`。如已有旧版，先退出应用并备份，再覆盖安装。
+`make install` 会编译并安装三款应用到 `/Applications`，普通试用不需要自己配置证书。首次需要从头编译，请等终端显示安装完成。如已有旧版，先退出应用并备份，再覆盖安装。
+
+### 卸载
+
+先退出应用，再从访达的「应用程序」把不再使用的应用移到废纸篓。书签、设置和索引不会自动删除。如果不再使用寻光的命令行，可另外移除安装时创建的 `~/.local/bin/ff` 和 `~/.local/bin/findfast` 符号链接。
 
 ### 测试与构建
 
@@ -87,7 +103,7 @@ make audit
 make clean
 ```
 
-### 代码签名说明
+### 进阶：为重复构建保留签名身份
 
 默认情况下，构建脚本按以下顺序选择签名身份：
 
